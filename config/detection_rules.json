@@ -1,0 +1,39 @@
+{
+    "brute_force_attack": {
+        "description": "Multiple failed login attempts from same IP",
+        "conditions": {
+            "message_pattern": "Failed password",
+            "time_window_minutes": 5,
+            "threshold_count": 3
+        },
+        "severity": "high",
+        "response_actions": ["block_ip", "alert_admin"]
+    },
+    "suspicious_command": {
+        "description": "Execution of dangerous system commands",
+        "conditions": {
+            "message_pattern": ["rm -rf", "chmod 777", "passwd", "wget", "curl"],
+            "case_sensitive": false
+        },
+        "severity": "medium",
+        "response_actions": ["alert_admin"]
+    },
+    "port_scan": {
+        "description": "Multiple port connection attempts",
+        "conditions": {
+            "message_pattern": "PORT SCAN",
+            "threshold_count": 1
+        },
+        "severity": "medium",
+        "response_actions": ["block_ip"]
+    },
+    "unauthorized_access": {
+        "description": "Successful login outside business hours",
+        "conditions": {
+            "message_pattern": "Accepted password",
+            "time_range": {"start": "22:00", "end": "06:00"}
+        },
+        "severity": "low",
+        "response_actions": ["alert_admin"]
+    }
+}

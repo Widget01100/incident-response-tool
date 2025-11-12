@@ -1,0 +1,26 @@
+@"
+{
+  \"email\": {
+    \"enabled\": false,
+    \"smtp_server\": \"smtp.gmail.com\",
+    \"smtp_port\": 587,
+    \"username\": \"your-email@gmail.com\",
+    \"password\": \"your-app-password\",
+    \"from_address\": \"alerts@yourcompany.com\",
+    \"to_addresses\": [\"admin@yourcompany.com\", \"security@yourcompany.com\"],
+    \"use_tls\": true
+  },
+  \"webhook\": {
+    \"enabled\": false,
+    \"slack_webhook_url\": \"https://hooks.slack.com/services/your/webhook/url\",
+    \"teams_webhook_url\": \"https://yourcompany.webhook.office.com/webhookb2/your-teams-webhook\",
+    \"custom_webhooks\": []
+  },
+  \"alert_rules\": {
+    \"critical\": {\"email\": true, \"webhook\": true},
+    \"high\": {\"email\": true, \"webhook\": true},
+    \"medium\": {\"email\": true, \"webhook\": false},
+    \"low\": {\"email\": false, \"webhook\": false}
+  }
+}
+"@ | Out-File -FilePath "notification_config.json" -Encoding utf8

@@ -1,0 +1,331 @@
+#!/usr/bin/env python3
+"""
+Integrated Monitoring System combining all components
+"""
+import os
+import sys
+import time
+import threading
+from datetime import datetime
+
+# Add the parent directory to Python path for imports
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+
+from incident_response.log_monitor import LogMonitor
+from incident_response.incident_detector import IncidentDetector  
+from incident_response.response_engine import ResponseEngine
+from incident_response.notifications import NotificationSystem
+
+class IntegratedMonitoringSystem:
+    """
+    Complete integrated monitoring system that coordinates all components
+    """
+    
+    def __init__(self, log_directory="./sample_logs", config_file="config/monitoring_config.json"):
+        """
+        Initialize the complete monitoring system
+        
+        Args:
+            log_directory (str): Directory to monitor for log files
+            config_file (str): Configuration file path
+        """
+        print("🚀 Initializing Integrated Monitoring System...")
+        
+        # Initialize all components
+        self.log_monitor = LogMonitor(log_directory)
+        self.incident_detector = IncidentDetector()
+        self.response_engine = ResponseEngine()
+        self.notification_system = NotificationSystem()
+        
+        # System state
+        self.running = False
+        self.monitoring_thread = None
+        self.start_time = datetime.now()
+        self.processed_events = 0
+        self.detected_incidents = 0
+        
+        print("✅ Integrated Monitoring System Initialized")
+        print("   Components: Log Monitor ✅ | Incident Detector ✅ | Response Engine ✅ | Notifications ✅")
+    
+    def start_monitoring(self):
+        """
+        Start the complete monitoring system
+        """
+        if self.running:
+            print("⚠️ Monitoring already running")
+            return
+        
+        self.running = True
+        self.start_time = datetime.now()
+        
+        # Start log monitoring
+        self.log_monitor.start_monitoring()
+        
+        # Start processing thread
+        self.monitoring_thread = threading.Thread(target=self._processing_loop)
+        self.monitoring_thread.daemon = True
+        self.monitoring_thread.start()
+        
+        print("🎯 Integrated monitoring started")
+        print("   🔍 Log monitoring active")
+        print("   🚨 Incident detection active") 
+        print("   ⚡ Automated response active")
+        print("   🔔 Notification system active")
+        print("   Press Ctrl+C to stop...")
+    
+    def stop_monitoring(self):
+        """
+        Stop the monitoring system
+        """
+        if not self.running:
+            print("⚠️ Monitoring not running")
+            return
+            
+        self.running = False
+        self.log_monitor.stop_monitoring()
+        
+        if self.monitoring_thread:
+            self.monitoring_thread.join(timeout=5)
+        
+        print("🛑 Integrated monitoring stopped")
+    
+    def _processing_loop(self):
+        """
+        Main processing loop for handling incidents
+        """
+        print("🔄 Starting processing loop...")
+        
+        while self.running:
+            try:
+                # Process new security events
+                if hasattr(self.log_monitor, 'security_events') and self.log_monitor.security_events:
+                    new_events = self.log_monitor.security_events.copy()
+                    self.log_monitor.security_events.clear()
+                    
+                    for event in new_events:
+                        self.processed_events += 1
+                        print(f"📥 Processing event: {event.get('message', 'Unknown')[:50]}...")
+                        
+                        # Send to incident detector
+                        detected_incidents = self.incident_detector.add_incident(event)
+                        
+                        # Execute responses for detected incidents
+                        for incident in detected_incidents:
+                            self.detected_incidents += 1
+                            self._handle_detected_incident(incident)
+                
+                time.sleep(2)  # Process every 2 seconds
+                
+            except Exception as e:
+                print(f"❌ Error in processing loop: {e}")
+                import traceback
+                traceback.print_exc()
+                time.sleep(5)
+    
+    def _handle_detected_incident(self, incident):
+        """
+        Handle a detected incident through the complete pipeline
+        """
+        print(f"\n🎯 PROCESSING DETECTED INCIDENT")
+        print(f"   Type: {incident.get('type', 'Unknown')}")
+        print(f"   Severity: {incident.get('severity', 'medium')}")
+        print(f"   Source IPs: {', '.join(incident.get('source_ips', []))}")
+        print(f"   Description: {incident.get('description', 'No description')}")
+        
+        try:
+            # Execute automated responses
+            response_actions = self.response_engine.execute_response_plan(incident)
+            
+            # Send notifications
+            if response_actions:
+                self.notification_system.send_incident_notification(incident, response_actions)
+                print(f"   ✅ Responses executed: {len(response_actions)} actions")
+            else:
+                print(f"   ℹ️  No automated responses configured for this incident type")
+                
+        except Exception as e:
+            print(f"❌ Error handling incident: {e}")
+            import traceback
+            traceback.print_exc()
+    
+    def get_system_status(self):
+        """
+        Get current system status and statistics
+        """
+        try:
+            log_stats = self.log_monitor.get_statistics()
+            incident_stats = self.incident_detector.get_statistics()
+            response_stats = self.response_engine.get_statistics()
+            notification_stats = self.notification_system.get_notification_stats(hours=24)
+            
+            uptime = datetime.now() - self.start_time
+            
+            status = {
+                'timestamp': datetime.now().isoformat(),
+                'running': self.running,
+                'uptime_seconds': uptime.total_seconds(),
+                'processed_events': self.processed_events,
+                'detected_incidents': self.detected_incidents,
+                'log_monitor': log_stats,
+                'incident_detector': incident_stats,
+                'response_engine': response_stats,
+                'notifications': notification_stats
+            }
+            
+            return status
+            
+        except Exception as e:
+            print(f"❌ Error getting system status: {e}")
+            # Return basic status if component stats fail
+            return {
+                'timestamp': datetime.now().isoformat(),
+                'running': self.running,
+                'error': str(e)
+            }
+    
+    def print_status_report(self):
+        """
+        Print a comprehensive status report
+        """
+        status = self.get_system_status()
+        
+        print("\n" + "="*60)
+        print("📊 INTEGRATED MONITORING SYSTEM - STATUS REPORT")
+        print("="*60)
+        print(f"🕒 Timestamp: {status['timestamp']}")
+        print(f"🔧 Status: {'RUNNING' if status['running'] else 'STOPPED'}")
+        print(f"⏱️  Uptime: {status.get('uptime_seconds', 0):.0f} seconds")
+        
+        if 'error' in status:
+            print(f"❌ Error: {status['error']}")
+            print("="*60)
+            return
+        
+        # System Overview
+        print(f"\n📈 SYSTEM OVERVIEW:")
+        print(f"   Processed Events: {status['processed_events']}")
+        print(f"   Detected Incidents: {status['detected_incidents']}")
+        
+        # Log Monitor Stats
+        log_stats = status['log_monitor']
+        print(f"\n🔍 LOG MONITOR:")
+        print(f"   Total Events: {log_stats.get('total_events', 0)}")
+        print(f"   Events by Severity: {dict(log_stats.get('events_by_severity', {}))}")
+        print(f"   Active Sources: {len(log_stats.get('active_sources', []))}")
+        
+        # Incident Detector Stats
+        incident_stats = status['incident_detector']
+        print(f"\n🚨 INCIDENT DETECTOR:")
+        print(f"   Raw Incidents: {incident_stats.get('total_raw_incidents', 0)}")
+        print(f"   Detected Incidents: {incident_stats.get('total_detected_incidents', 0)}")
+        print(f"   Detected by Type: {dict(incident_stats.get('detected_incidents_by_type', {}))}")
+        
+        # Response Engine Stats
+        response_stats = status['response_engine']
+        print(f"\n⚡ RESPONSE ENGINE:")
+        print(f"   Total Responses: {response_stats.get('total_responses', 0)}")
+        print(f"   Successful Actions: {response_stats.get('successful_actions', 0)}")
+        print(f"   Actions by Type: {response_stats.get('actions_by_type', {})}")
+        
+        # Notification Stats
+        notification_stats = status['notifications']
+        print(f"\n🔔 NOTIFICATION SYSTEM:")
+        print(f"   Total Notifications: {notification_stats.get('total_notifications', 0)}")
+        print(f"   Success Rate: {notification_stats.get('success_rate', 0):.1f}%")
+        print(f"   By Channel: {notification_stats.get('notifications_by_channel', {})}")
+        print(f"   By Severity: {notification_stats.get('notifications_by_severity', {})}")
+        
+        print("="*60)
+    
+    def run_test_scenario(self):
+        """
+        Run a complete test scenario with sample incidents
+        """
+        print("\n🧪 RUNNING COMPLETE TEST SCENARIO...")
+        
+        test_events = [
+            {
+                'timestamp': datetime.now().isoformat(),
+                'source': 'ssh',
+                'level': 'WARNING',
+                'message': 'Failed password for root from 192.168.1.100 port 22',
+                'raw_message': 'Failed password for root from 192.168.1.100 port 22'
+            },
+            {
+                'timestamp': datetime.now().isoformat(),
+                'source': 'ssh', 
+                'level': 'WARNING',
+                'message': 'Failed password for root from 192.168.1.100 port 22',
+                'raw_message': 'Failed password for root from 192.168.1.100 port 22'
+            },
+            {
+                'timestamp': datetime.now().isoformat(),
+                'source': 'ssh',
+                'level': 'WARNING', 
+                'message': 'Failed password for root from 192.168.1.100 port 22',
+                'raw_message': 'Failed password for root from 192.168.1.100 port 22'
+            },
+            {
+                'timestamp': datetime.now().isoformat(),
+                'source': 'system',
+                'level': 'HIGH',
+                'message': 'User admin executed command: rm -rf /important_folder',
+                'raw_message': 'User admin executed command: rm -rf /important_folder'
+            }
+        ]
+        
+        print("📋 Test events to process:")
+        for i, event in enumerate(test_events):
+            print(f"   {i+1}. {event['message']}")
+        
+        results = []
+        for event in test_events:
+            incidents = self.incident_detector.add_incident(event)
+            if incidents:
+                results.extend(incidents)
+                for incident in incidents:
+                    print(f"⚠️  Detected: {incident['type']} (Severity: {incident['severity']})")
+                    
+                    # Execute response
+                    response_actions = self.response_engine.execute_response_plan(incident)
+                    print(f"   Responses: {len(response_actions)} actions executed")
+                    
+                    # Send notification
+                    self.notification_system.send_incident_notification(incident, response_actions)
+        
+        print(f"\n✅ Test scenario completed:")
+        print(f"   Processed {len(test_events)} events")
+        print(f"   Detected {len(results)} incidents")
+        
+        return results
+
+# Test function
+def test_integrated_system():
+    """Test the complete integrated system"""
+    system = IntegratedMonitoringSystem()
+    
+    print("🧪 Testing Integrated Monitoring System...")
+    print("Note: This will start monitoring and run for 30 seconds")
+    print("Add log entries to sample_logs/ to see detection in action")
+    print("-" * 50)
+    
+    # Run test scenario first
+    system.run_test_scenario()
+    
+    # Start monitoring
+    system.start_monitoring()
+    
+    try:
+        # Run for 30 seconds
+        for i in range(30):
+            time.sleep(1)
+            if i % 10 == 0:  # Print status every 10 seconds
+                system.print_status_report()
+    except KeyboardInterrupt:
+        print("\n🛑 Stopping test...")
+    finally:
+        system.stop_monitoring()
+        system.print_status_report()
+
+if __name__ == "__main__":
+    test_integrated_system()

@@ -1,0 +1,25 @@
+{
+    "log_sources": [
+        {
+            "type": "ssh",
+            "file_path": "sample_logs/ssh.log",
+            "enabled": true
+        },
+        {
+            "type": "system",
+            "file_path": "sample_logs/system.log",
+            "enabled": true
+        }
+    ],
+    "incident_rules": {
+        "brute_force_attempts": 3,
+        "suspicious_commands": ["rm -rf", "chmod 777", "passwd"],
+        "port_scan_threshold": 5,
+        "failed_login_threshold": 3
+    },
+    "response_actions": {
+        "block_ip": true,
+        "alert_admin": true,
+        "lock_account": true
+    }
+}

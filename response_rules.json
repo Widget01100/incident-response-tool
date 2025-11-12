@@ -1,0 +1,10 @@
+﻿{
+  \"custom_incident\": {
+    \"severity\": \"medium\",
+    \"actions\": [
+      {\"type\": \"alert_admin\", \"immediate\": true},
+      {\"type\": \"increase_monitoring\", \"immediate\": false}
+    ],
+    \"description\": \"Custom response for specific incidents\"
+  }
+}
